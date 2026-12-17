@@ -100,7 +100,7 @@ Deno.serve(async (request: Request) => {
         messages: [
           {
             role: 'system',
-            content: 'Write concise, constructive monthly performance feedback. Use 2-3 sentences, balance strengths and one practical improvement, and do not infer personal traits.',
+            content: `Write concise, constructive monthly performance feedback in third person. Refer to the employee using the exact placeholder {{EMPLOYEE_NAME}} whenever using their name, including possessive forms such as {{EMPLOYEE_NAME}}'s. Do not use pronouns. Use 2-3 sentences, balance a strength with one practical improvement, and rely only on the provided scores. Do not invent personal traits or specific events.`,
           },
           {
             role: 'user',

@@ -278,7 +278,8 @@ function App() {
       scores[item.key] > scores[strongestLabel.key] ? item : strongestLabel,
     )
 
-    const fallback = `${selectedEmployee.name} showed ${scores.output_quality >= 4 ? 'consistent' : 'developing'} output quality this month. ${scores.attendance >= 4 ? 'Their availability and reliability were strong.' : 'Attendance and availability can improve.'} ${scores.teamwork >= 4 ? 'They continued to collaborate effectively with the team.' : 'They should seek more opportunities to support team collaboration.'} A focused priority is ${weakest.title.toLowerCase()}, while ${strongest.title.toLowerCase()} remains an area of strength.`
+    const employeeName = selectedEmployee.name.trim()
+    const fallback = `${employeeName} showed ${scores.output_quality >= 4 ? 'consistent' : 'developing'} output quality this month. ${employeeName}'s ${scores.attendance >= 4 ? 'availability and reliability were strong' : 'attendance and availability could improve'}. ${employeeName} ${scores.teamwork >= 4 ? 'collaborated effectively with the team' : 'could look for more opportunities to support teammates'}. A focused priority for next month is ${weakest.title.toLowerCase()}, while ${strongest.title.toLowerCase()} remains an area of strength.`
 
     try {
       if (!supabase) {
@@ -290,7 +291,16 @@ function App() {
       if (typeof data?.draft !== 'string' || !data.draft.trim()) {
         throw new Error('AI function returned an empty draft')
       }
-      setComment(data.draft.trim())
+      const aiDraft = data.draft.trim()
+      const hasNamePlaceholder = aiDraft.includes('{{EMPLOYEE_NAME}}')
+      const usesSecondPerson = /\b(?:you|your|yours|yourself|yourselves|you're|you've|you'll|you'd)\b/i.test(aiDraft)
+      if (!hasNamePlaceholder || usesSecondPerson) {
+        setComment(fallback)
+        setToast('AI wording was outdated, so a name-based fallback was used. Redeploy the draft-feedback function to update AI drafts.')
+        window.setTimeout(() => setToast(''), 5000)
+        return
+      }
+      setComment(aiDraft.replaceAll('{{EMPLOYEE_NAME}}', employeeName))
     } catch (error) {
       console.error('Failed to generate AI feedback', error)
       setToast('AI drafting is unavailable. Check the deployed Supabase function.')

@@ -35,6 +35,8 @@ variables are exposed to browser users.
 
 The “Draft with AI” action calls the `draft-feedback` Supabase Edge Function.
 The function sends only the three scores to Groq and keeps the Groq key server-side.
+The employee name is substituted into the generated draft in the browser, so it is
+not sent to Groq.
 
 1. Revoke any Groq key previously added to a frontend file and create a replacement.
 2. In Supabase **Edge Functions → Secrets**, add `GROQ_API_KEY` with the replacement.
