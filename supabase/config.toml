@@ -1,0 +1,2 @@
+[functions.draft-feedback]
+verify_jwt = false
